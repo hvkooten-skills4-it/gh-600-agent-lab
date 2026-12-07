@@ -1,0 +1,81 @@
+# Twee agents beoordelen een pull request parallel: reviewer en security-auditor.
+# Start: zet het label "agent-review" op een PR, of start hem handmatig met een PR-nummer.
+name: Agent review
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Nummer van de pull request
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+env:
+  PR: ${{ github.event.pull_request.number || inputs.pr }}
+  BASE: ${{ github.event.pull_request.base.ref || 'main' }}
+
+jobs:
+  review:
+    # TODO A: alleen bij een handmatige start, of als de PR het label agent-review heeft
+    if: TODO
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # TODO B: een matrix met de agents reviewer en security-auditor.
+    #         Faalt één agent, dan moet de andere doorlopen.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # de hele geschiedenis, nodig voor de diff met main
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr) || '' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copilot CLI installeren
+        run: npm install -g @github/copilot
+
+      # De review-agents hebben alleen read en search, dus geen shell.
+      # Daarom zet de workflow de diff klaar in een bestand.
+      - name: Diff klaarzetten
+        run: git diff "origin/${BASE}...HEAD" > pr.diff
+
+      # TODO C: vervang AGENT (twee keer) door de agent uit de matrix
+      - name: Agent laten beoordelen
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+        run: |
+          copilot --agent AGENT --silent --no-ask-user \
+            --deny-tool='shell' --deny-tool='write' \
+            -p "Beoordeel pull request #${PR}. De wijzigingen staan in het bestand pr.diff. Lees ook de gewijzigde bestanden zelf en het gekoppelde plan in docs/plannen/ als dat er is. Antwoord alleen in het formaat uit je instructies." \
+            > "AGENT.md"
+
+      # TODO D: bewaar AGENT.md als artifact met de naam review-AGENT.
+      #         Ontbreekt het bestand, dan moet deze stap falen.
+
+  consolidate:
+    # TODO E: wacht op alle review-jobs. Draai ook als er één faalde,
+    #         maar niet als de run is afgebroken of de review is overgeslagen.
+    runs-on: ubuntu-latest
+    # TODO F: alleen deze job mag een comment op de PR plaatsen
+    steps:
+      # TODO G: download alle artifacts die met review- beginnen, samen in één map
+
+      - name: Samenvatting op de PR en in de run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "# Agent review voor #${PR}"
+            echo
+            cat reviewer.md 2>/dev/null || echo "_reviewer: geen uitvoer, zie de run._"
+            echo
+            cat security-auditor.md 2>/dev/null || echo "_security-auditor: geen uitvoer, zie de run._"
+          } > samenvatting.md
+          cat samenvatting.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file samenvatting.md
