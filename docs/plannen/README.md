@@ -1,6 +1,10 @@
 # Plannen
 
-De agent `planner` legt hier per issue een plan vast: `<issuenummer>-plan.md`.
+De agent `planner` laat de subagent `plan-schrijver` hier per issue een plan vastleggen: `<issuenummer>-plan.md` (bijvoorbeeld `104-plan.md`).
+
+`planner` schrijft zelf geen bestanden. Hij roept `plan-schrijver` aan en leest daarna het planbestand terug om te controleren of het bestaat, niet leeg is en de vereiste kopjes bevat: Doel, Analyse, Stappen, Tests, Buiten scope, Risico's en open vragen. Bij een ontbrekend of onvolledig plan volgen maximaal twee herpogingen (drie aanroepen in totaal), telkens met een nieuwe controle. Daarna stopt hij met een expliciete foutmelding als er nog geen geldig plan is. Bij een toegangsweigering of privacy- of beveiligingsblokkade stopt hij direct.
+
+De oplevering is het bestand, niet alleen een plan in de chat. `plan-schrijver` is alleen bedoeld als subagent en staat niet in de agentkeuzelijst. De controle door `planner` vervangt geen menselijke goedkeuring.
 
 Waarom in een bestand en niet alleen in de chat?
 
