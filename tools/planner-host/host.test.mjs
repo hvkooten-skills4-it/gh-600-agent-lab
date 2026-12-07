@@ -108,12 +108,10 @@ test('handler weigert een andere sessie ook wanneer een hook niet wordt uitgevoe
   assert.equal(client.configs.length, 1);
 });
 
-test('geen toegang buiten de toegestane bestanden en geen ongeldig plan opslaan', async t => {
+test('geen toegang buiten de toegestane bestanden; stoppen na een beleidsblokkade', async t => {
   const root = await fixture(t);
   const client = fakeClient({
-    writer: async call => {
-      await assert.rejects(call('write_plan', { content: '## Doel\nTe weinig.' }), /kop|plan/i);
-    },
+    writer: async () => assert.fail('Geen subagent starten na een beleidsblokkade'),
     planner: async call => {
       await assert.rejects(call('read_file', { path: '../geheim.txt' }), /toegang|pad/i);
       await call('delegate_plan', { feedback: '' });
@@ -121,6 +119,20 @@ test('geen toegang buiten de toegestane bestanden en geen ongeldig plan opslaan'
   });
   await assert.rejects(runPlanner(client, { root, issue: '104', issuePath: 'docs/issue.md' }), /toegang|pad/i);
   assert.equal(client.configs.length, 1);
+});
+
+test('een ongeldig of leeg plan wordt niet als oplevering opgeslagen', async t => {
+  const root = await fixture(t);
+  const client = fakeClient({
+    writer: async call => {
+      for (const content of ['', '## Doel\nTe weinig.', plan.replace('## Tests\nConcrete inhoud.', '## Tests\n')]) {
+        await assert.rejects(call('write_plan', { content }), /kop|plan/i);
+      }
+    },
+    planner: async call => assert.match(await call('delegate_plan', { feedback: '' }), /ontbreekt/i),
+  });
+  await assert.rejects(runPlanner(client, { root, issue: '104', issuePath: 'docs/issue.md' }), /geen geldig plan/i);
+  await assert.rejects(readFile(join(root, 'docs', 'plannen', '104-plan.md')), { code: 'ENOENT' });
 });
 
 test('een bestaand plan wordt niet als nieuwe oplevering gebruikt of overschreven', async t => {
