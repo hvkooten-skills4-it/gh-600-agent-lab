@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Dependencies installeren
+        run: npm ci
       - name: jq controleren (nodig voor de hooks in lab 6)
         run: jq --version
       - name: Rooktest, zodat de agent met een groene basis begint
