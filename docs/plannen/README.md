@@ -6,8 +6,6 @@ De agent `planner` laat de subagent `plan-schrijver` hier per issue een plan vas
 
 De oplevering is het bestand, niet alleen een plan in de chat. `plan-schrijver` is alleen bedoeld als subagent en staat niet in de agentkeuzelijst. De controle door `planner` vervangt geen menselijke goedkeuring.
 
-Voor host-afgedwongen identiteit en delegatie gebruik je de [aparte SDK-host](../../tools/planner-host/README.md). Alleen binnen die host kan uitsluitend planner de schrijver aanroepen; agentinstructies in een gewone VS Code-chat bieden die garantie niet.
-
 Waarom in een bestand en niet alleen in de chat?
 
 - **Goedkeuren**: een mens beoordeelt het plan in een pull request, met comments per regel.
