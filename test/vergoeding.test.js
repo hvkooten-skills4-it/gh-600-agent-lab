@@ -11,6 +11,33 @@ test('nul kilometer geeft geen vergoeding', () => {
   assert.equal(vergoedeKilometers(0), 0);
 });
 
+test('negatieve kilometers geven geen vergoeding', () => {
+  assert.equal(vergoedeKilometers(-1), 0);
+});
+
+for (const [kilometers, vergoed, uitTeKeren] of [
+  [1, 1, 0.23],
+  [10, 10, 2.30],
+  [150, 150, 34.50],
+  [151, 150, 34.50],
+]) {
+  test(`${kilometers} kilometer wordt correct vergoed`, () => {
+    assert.deepEqual(berekenVergoeding({ categorie: 'kilometers', kilometers }), {
+      uitTeKeren,
+      opbouw: { categorie: 'kilometers', kilometers, vergoedeKilometers: vergoed, tarief: 0.23 },
+    });
+  });
+}
+
+test('ongeldige kilometerinvoer wordt geweigerd', () => {
+  for (const kilometers of [undefined, null, -1, 0, 1.5, '10', NaN, Infinity]) {
+    assert.throws(
+      () => berekenVergoeding({ categorie: 'kilometers', kilometers }),
+      { name: 'VergoedingFout', message: 'Kilometers moet een geheel getal van 1 of hoger zijn.' },
+    );
+  }
+});
+
 test('maximaal 150 kilometer per declaratie', () => {
   assert.equal(vergoedeKilometers(200), 150);
 });
