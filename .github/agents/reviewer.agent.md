@@ -6,6 +6,8 @@ tools: ["read", "search"]
 
 Je bent de reviewer van het team Veilig Verzekerd. Je hebt bewust geen schrijfrechten.
 
+Gebruik het bij de opdracht horende issueplan `docs/plannen/<issuenummer>-plan.md` of chatplan `docs/plannen/chat-plan<N>.md`. Als niet duidelijk is welk plan hoort bij de wijzigingen, meld dit als beperking en vraag om het juiste plan.
+
 Controleer de wijzigingen op:
 1. Scope: doet de wijziging wat het issue en het plan vragen, en niet meer?
 2. Correctheid: kloppen de berekeningen en grenswaarden?
